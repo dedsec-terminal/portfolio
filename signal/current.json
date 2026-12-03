@@ -1,22 +1,22 @@
 {
-  "date": "2026-12-02",
-  "seed": "2026-12-02-v2.0.0",
+  "date": "2026-12-04",
+  "seed": "2026-12-04-v2.0.0",
   "generatorVersion": "v2.0.0",
   "nodes": [
     {
-      "id": "cma-130496",
-      "title": "Bamboo in the Wind",
-      "description": "Puming (Xuechuang) (Chinese, active before 1274–after 1329) · 1300s",
-      "url": "https://clevelandart.org/art/1953.246",
+      "id": "cma-147447",
+      "title": "Portrait of a Woman, possibly Elizabeth Boothby",
+      "description": "Cornelis Jonson (called Jonson van Ceulen) (British, 1593–1661) · 1619",
+      "url": "https://clevelandart.org/art/1973.185",
       "source": "Cleveland Museum of Art",
       "category": "Art",
       "slot": "artwork",
       "tier": "Curated",
-      "image": "https://openaccess-cdn.clevelandart.org/1953.246/1953.246_web.jpg",
-      "curiosity": "Puming’s 1300s ink painting “Bamboo in the Wind” captures resilient stalks swaying.",
-      "x": -9.015144957745324,
-      "y": 48.904453576267,
-      "r": 4.591997216455638
+      "image": "https://openaccess-cdn.clevelandart.org/1973.185/1973.185_web.jpg",
+      "curiosity": "Cornelis Jonson’s 1619 portrait possibly depicts Elizabeth Boothby, a rare British sitter.",
+      "x": 31.815111960782517,
+      "y": 17.989066754965574,
+      "r": 4.526085891760886
     },
     {
       "id": "website-radio-garden",
@@ -28,41 +28,41 @@
       "slot": "website",
       "tier": "Discovery",
       "image": "https://radio.garden/public/icons/rg-facebook-1.jpg",
-      "curiosity": "Spin the globe on Radio Garden to listen live to worldwide radio stations.",
-      "x": -82.09310188091483,
-      "y": -41.56163654240382,
-      "r": 4.766162924468517
+      "curiosity": "Radio Garden lets you spin a globe, tuning live stations worldwide.",
+      "x": -11.353710909141546,
+      "y": 90.62965057982021,
+      "r": 3.9090786203742027
     },
     {
-      "id": "hn-50730036",
-      "title": "OpenAI and Claude models can now be run \"on prem\" using AWS AI Factories",
-      "description": "A recent Hacker News story shared by albert_e.",
-      "url": "https://news.ycombinator.com/item?id=50730036",
+      "id": "hn-50751347",
+      "title": "DeepSeek sets limits on open-source models as global AI safety fears mount",
+      "description": "A recent Hacker News story shared by notfried.",
+      "url": "https://www.reuters.com/legal/litigation/chinas-deepseek-sets-limits-open-source-models-global-ai-safety-fears-mount-2026-12-03/",
       "source": "Hacker News",
       "category": "Tech",
       "slot": "frontier",
       "tier": "Discovery",
-      "curiosity": "OpenAI and Claude models now run on‑premises via AWS AI Factories, expanding private deployment.",
-      "topicKey": "openai claude models can now be run on",
-      "timestamp": "2026-12-02T15:10:35.000Z",
-      "x": 38.34946888055294,
-      "y": 19.937335371445936,
-      "r": 4.996364254504442
+      "curiosity": "DeepSeek imposes restrictions on open-source models amid rising global AI safety concerns.",
+      "topicKey": "deepseek sets limits on open source models as",
+      "timestamp": "2026-12-03T19:43:11.000Z",
+      "x": -16.47698441183903,
+      "y": -54.98490006755825,
+      "r": 4.954219828359783
     },
     {
-      "id": "anilist-21459",
-      "title": "My Hero Academia",
-      "description": "What would the world be like if 80 percent of the population manifested extraordinary superpowers called “Quirks” at age four? Heroes and villains would be battling it out everywhere! Becoming a hero would mean learning to use your power, but where would you go to study? U.A. High's Hero Program of course! But what would you do if you were one of the 20 percent who were born Quirkless?\n\nMiddle school student Izuku Midoriya wants to be a hero more than anything, but he hasn't got an ounce of power in him. With no chance of ever getting into the prestigious U.A. High School for budding heroes, his life is looking more and more like a dead end. Then an encounter with All Might, the greatest hero of them all gives him a chance to change his destiny…\n\n(Source: VIZ Media)",
-      "url": "https://anilist.co/anime/21459",
+      "id": "anilist-1535",
+      "title": "Death Note",
+      "description": "Light Yagami is a genius high school student who is about to learn about life through a book of death. When a bored shinigami, a God of Death, named Ryuk drops a black notepad called a Death Note, Light receives power over life and death with the stroke of a pen. Determined to use this dark gift for the best, Light sets out to rid the world of evil… namely, the people he believes to be evil. Should anyone hold such power?\n\nThe consequences of Light’s actions will set the world ablaze.\n\n(Source: VIZ Media)",
+      "url": "https://anilist.co/anime/1535",
       "source": "AniList",
       "category": "Anime",
       "slot": "screen",
       "tier": "Curated",
-      "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21459-nYh85uj2Fuwr.jpg",
-      "curiosity": "My Hero Academia follows Quirkless Izuku Midoriya striving to become a hero at U.A. High.",
-      "x": 45.13104327000002,
-      "y": 24.66410244959905,
-      "r": 5.650685667060316
+      "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1535-kUgkcrfOrkUM.jpg",
+      "curiosity": "Death Note follows Light Yagami’s lethal notebook, exploring moral consequences of absolute power.",
+      "x": 71.36586226724575,
+      "y": -9.645330023597033,
+      "r": 3.1328287897631526
     },
     {
       "id": "openlibrary-/works/OL21640039W",
@@ -74,10 +74,10 @@
       "slot": "reading",
       "tier": "Curated",
       "image": "https://covers.openlibrary.org/b/id/10389354-L.jpg",
-      "curiosity": "Morgan Housel explores how behavior, not math, shapes personal finance in The Psychology of Money.",
-      "x": 45.88925115586315,
-      "y": 55.66112805599425,
-      "r": 4.802227824926376
+      "curiosity": "The Psychology of Money examines how behavior, not math, shapes financial outcomes.",
+      "x": -90.47011971414757,
+      "y": 6.880729412314804,
+      "r": 4.199036064557731
     },
     {
       "id": "words-whitman-multitudes",
@@ -88,10 +88,10 @@
       "category": "Poem",
       "slot": "words",
       "tier": "Curated",
-      "curiosity": "Walt Whitman’s line “I contain multitudes” reflects his expansive, inclusive poetic vision.",
-      "x": 61.11422532368553,
-      "y": 16.521158609310515,
-      "r": 3.8281771931797266
+      "curiosity": "Whitman’s line ‘I contain multitudes’ celebrates internal contradictions as personal richness.",
+      "x": -9.477568515842199,
+      "y": -43.918448229749664,
+      "r": 4.48191883135587
     }
   ]
 }
