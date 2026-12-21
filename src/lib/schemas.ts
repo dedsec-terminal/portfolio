@@ -111,6 +111,7 @@ const contact = z.object({
 
 const header = z.object({
   name: z.string(),
+  location: z.string().optional(),
   subtitle: z
     .array(z.string())
     .describe("One logical line per item; the template joins with line breaks"),
@@ -125,11 +126,9 @@ const bulletSection = z.object({
 });
 
 const skillsSection = bulletSection.extend({ kind: z.literal("skills") });
-const contributionsSection = bulletSection.extend({ kind: z.literal("contributions") });
-const credentialsSection = bulletSection.extend({ kind: z.literal("credentials") });
-
 const projectEntry = z.object({
   title: z.string(),
+  subtitle: z.string().optional().describe("Compact plain-text purpose tag"),
   dateRange: z.string().optional(),
   metadata: z.string().optional().describe("Compact inline technology context"),
   sourceUrl: z.url({ protocol: /^https?$/ }).optional(),
@@ -139,6 +138,14 @@ const projectEntry = z.object({
   }).optional(),
   bullets: z.array(bullet),
   ...provenance,
+});
+
+const credentialsSection = bulletSection.extend({ kind: z.literal("credentials") });
+
+const contributionsSection = bulletSection.extend({
+  kind: z.literal("contributions"),
+  entries: z.array(projectEntry).optional(),
+  summary: bullet.optional(),
 });
 
 const projectsSection = z.object({

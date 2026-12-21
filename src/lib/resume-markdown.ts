@@ -15,6 +15,9 @@ export function resumeToMarkdown(resume: Resume): string {
 
 function renderHeader(header: Resume["header"]): string {
   const lines: string[] = [`# ${header.name}`];
+  if (header.location) {
+    lines.push("", header.location);
+  }
 
   const contactLines: string[] = [`<${header.contact.email}>`];
   for (const link of header.contact.links ?? []) {
@@ -29,9 +32,15 @@ function renderSection(section: Section): string {
   const head = `## ${section.label}`;
   switch (section.kind) {
     case "skills":
-    case "contributions":
     case "credentials":
       return joinBlocks(head, bulletList(section.bullets));
+    case "contributions":
+      return joinBlocks(
+        head,
+        ...(section.entries ?? []).map(renderProjectEntry),
+        ...section.bullets,
+        section.summary ?? "",
+      );
     case "projects":
       return joinBlocks(head, ...section.entries.map(renderProjectEntry), section.summary ?? "");
     case "experiences":
@@ -45,7 +54,7 @@ function renderProjectEntry(entry: ProjectsSection["entries"][number]): string {
   const title = entry.sourceUrl ? `[${entry.title}](${entry.sourceUrl})` : entry.title;
   const link = entry.link ? `[${entry.link.label}](${entry.link.url})` : "";
   const metadata = entry.metadata ? `*${entry.metadata}*` : "";
-  return joinBlocks(entryHead(title, entry.dateRange), metadata, link, bulletList(entry.bullets));
+  return joinBlocks(entryHead(title, entry.dateRange), entry.subtitle ?? "", metadata, link, bulletList(entry.bullets));
 }
 
 function renderExperienceEntry(entry: ExperiencesSection["entries"][number]): string {

@@ -1,8 +1,9 @@
 {
   "header": {
     "name": "Swaraj Singh",
+    "location": "Pune, Maharashtra",
     "subtitle": [
-      "Cybersecurity engineer and open-source contributor bridging security operations, governance & risk, and security engineering. Combines threat hunting, alert triage, and incident escalation with practical control mapping (ISO 27001, NIST CSF 2.0, ITGC/SOX), enterprise vulnerability management (Qualys VMDR, OpenVAS), WAF rule tuning, and engineering reusable tools for detection, evidence collection, and remediation."
+      "I'm a security engineer and open-source contributor who enjoys building, breaking, and hardening real systems. What keeps me hooked is how each part of security feeds the next. I love browsing dark-web forums, tracking leaks, and collecting breach dumps, and I run a decoy server to watch what bots do once they get in. What I see there becomes detection rules and threat reports, and shapes how I harden cloud and Kubernetes setups. On the side, I enjoy securing the SDLC with policy-as-code CI/CD gates so fixes stay fixed. A control only counts if it holds up in an audit, so I'm familiar with frameworks like ISO/IEC 27001 and NIST SP 800-53. In closed labs, I've also been experimenting with autonomous agent hunting using ARTEX, which brings me right back to watching what attackers leave behind. I was recently acknowledged through the responsible disclosure program of an enterprise data and AI platform serving Fortune 100 companies. Lately, I've been reading about AI security."
     ],
     "contact": {
       "email": "swarajsingh211@gmail.com",
@@ -37,124 +38,135 @@
         {
           "title": "SOC Analyst Intern",
           "organization": "Knowledge Mine Info Media",
-          "dateRange": "Jun-Jul 2026",
+          "dateRange": "Jun-Jul 2026 | Pune",
           "bullets": [
-            "Supported threat hunting with endpoint, firewall, and proxy telemetry mapped to MITRE ATT&CK. Enriched indicators with OSINT and automated initial triage to deliver actionable escalation context.",
-            "Performed vulnerability assessments using automated scans and CVSS prioritization to assess exposure and document remediation recommendations.",
-            "Reviewed NIST SP 800-53 and ISO 27001 logging, access isolation, and disaster recovery controls; delivered a comprehensive GRC gap analysis.",
-            "Investigated identity anomalies, reviewed role-based access permissions (RBAC) to enforce least privilege, logged incident timelines, and tracked remediation."
+            "Supported threat hunting exercises using endpoint, firewall and proxy telemetry mapped to MITRE ATT&CK; enriched IOCs with OSINT threat intelligence and automated initial triage.",
+            "Conducted vulnerability assessments and prioritised patching using CVSS scores and automated scans; documented findings and remediation recommendations.",
+            "Supported IT control and NIST SP 800-53 reviews covering logging, isolation and recovery; presented a GRC gap analysis during the final internship review.",
+            "Investigated identity and access anomalies and reviewed RBAC permissions; documented incidents and access remediation."
           ]
         },
         {
           "title": "Product Development Intern",
           "organization": "SYNIRIS Technologies",
-          "dateRange": "Jun-Jul 2025",
+          "dateRange": "Jun-Jul 2025 | Pune",
           "bullets": [
-            "Built role-based web access controls and authentication workflows to simplify administrative onboarding and enforce least privilege.",
-            "Led application threat modeling with PASTA and STRIDE; evaluated defenses against OWASP Top 10 risks and configured WAF inspection rules.",
-            "Documented technical governance controls, incident handling procedures, and audit trail verification for compliance reviews."
+            "Engineered RBAC, authentication and access governance for a web application, reducing administrative configuration drift and onboarding overhead by 35%.",
+            "Led PASTA/STRIDE threat modeling and OWASP Top 10-based application security assessments, identifying 12+ architectural attack vectors and enforcing least-privilege access across cloud services.",
+            "Authored technical governance documentation, incident investigation procedures, and audit trail verification specs for deployment and compliance reviews."
           ]
         },
         {
           "title": "Project Trainee",
           "organization": "ARC SOLUTIONS",
-          "dateRange": "Jun-Aug 2024",
+          "dateRange": "Jun-Aug 2024 | Melbourne, Australia (Remote)",
           "bullets": [
-            "Automated satellite imagery processing for flood detection and documented the analytical architecture and data processing workflows."
+            "Built automated geospatial pipelines for flood-detection research, processing satellite imagery for regional analysis. Documented system architecture, processing workflows and the analytical approach in a technical report."
           ]
         }
       ]
     },
     {
       "kind": "projects",
-      "label": "Selected Projects",
+      "label": "Projects",
       "entries": [
         {
           "title": "Greyfield",
+          "subtitle": "Cloud decoy & threat intelligence",
+          "metadata": "OCI, Cowrie, Sigma, STIX, MITRE ATT&CK",
           "sourceUrl": "https://github.com/dedsec-terminal/greyfield",
           "link": {
             "url": "https://dedsec-terminal.github.io/greyfield/",
             "label": "Live"
           },
-          "metadata": "Security operations · OCI, Cowrie, MITRE ATT&CK, threat intelligence",
           "bullets": [
-            "Deployed a cloud honeypot for SSH and Telnet research. Analyzed 1,728 sessions from 128 source IPs in Aug-Sep 2026 and published sanitized findings mapped to nine ATT&CK techniques."
+            "Deployed a decoy server on Oracle Cloud behind hardened network rules to study real botnet attacks safely, turning a recurring Mirai/Gafgyt-style probe into a reusable [Sigma detection rule](https://github.com/dedsec-terminal/greyfield/blob/master/rules/sigma_mirai_gafgyt_probe.yml), [threat report](https://github.com/dedsec-terminal/greyfield/blob/master/docs/THREAT_INTEL_REPORT_1700_SESSIONS.md) and STIX indicator feed.",
+            "Mapped 13,126 attack sessions from 256 IPs to nine ATT&CK techniques in the [18 Dec 2026 snapshot](https://github.com/dedsec-terminal/greyfield/blob/95139d50df568c729ad4d87493b1543cfe50fe66/metrics.json)."
           ]
         },
         {
           "title": "KubeSentinel",
+          "subtitle": "Kubernetes security & alert tuning",
+          "metadata": "Kubernetes, Kyverno, Falco, Elastic, Trivy",
           "sourceUrl": "https://github.com/dedsec-terminal/KubeSentinel",
-          "metadata": "Security engineering · Docker, Kubernetes, Falco, Elastic, detection rules",
+          "link": {
+            "url": "https://github.com/dedsec-terminal/KubeSentinel",
+            "label": "Code"
+          },
           "bullets": [
-            "Built a Kubernetes lab for workload hardening and runtime detection. Engineered Falco telemetry rules in Elastic and validated five controlled security scenarios."
+            "Built a Kubernetes lab where layered controls stopped unsafe deployments, lateral movement and secret access in five attacks, then tuned shell alerts on [33 labelled events](https://github.com/dedsec-terminal/KubeSentinel/blob/main/docs/detection-tuning/shell-detection.md) to keep all 25 shell detections and drop eight maintenance false alarms."
           ]
         },
         {
-          "title": "TraceIR",
-          "sourceUrl": "https://github.com/dedsec-terminal/TraceIR",
+          "title": "Agentic IaC",
+          "subtitle": "AI-assisted cloud misconfiguration fixes",
+          "metadata": "Terraform, Docker, Checkov, Python, Streamlit",
+          "sourceUrl": "https://github.com/dedsec-terminal/IaC-Vulnerability-Detection-Remediation",
           "link": {
-            "url": "https://dedsec-terminal.github.io/TraceIR/",
-            "label": "Live"
+            "url": "https://github.com/dedsec-terminal/IaC-Vulnerability-Detection-Remediation",
+            "label": "Code"
           },
-          "metadata": "Security operations · Digital forensics, incident timelines, evidence integrity",
           "bullets": [
-            "Built an investigation workflow that normalizes security events into timelines and validates evidence provenance and cryptographic integrity across four synthetic cases."
+            "Prototyped an AI workflow that catches risky cloud and container settings before deployment, like public storage buckets, open security groups and root containers, and re-scans every proposed fix with Checkov before a person reviews it."
           ]
         },
         {
           "title": "Vendor Assurance Desk",
+          "subtitle": "Third-party risk & audit evidence",
+          "metadata": "CISO Assistant, ISO/IEC 27001, NIST CSF 2.0",
           "sourceUrl": "https://github.com/dedsec-terminal/Vendor-Assurance-Desk",
           "link": {
             "url": "https://dedsec-terminal.github.io/Vendor-Assurance-Desk/",
             "label": "Live"
           },
-          "metadata": "Governance and risk · Third-party risk, CISO Assistant, ISO 27001",
           "bullets": [
-            "Built a synthetic vendor due-diligence workflow, recorded three evidence-linked findings in CISO Assistant, exported a risk register, and recommended an onboarding hold."
-          ]
-        },
-        {
-          "title": "Apex Capital GRC",
-          "sourceUrl": "https://github.com/dedsec-terminal/Apex-Capital-GRC",
-          "link": {
-            "url": "https://dedsec-terminal.github.io/Apex-Capital-GRC/",
-            "label": "Live"
-          },
-          "metadata": "Governance and risk · Security governance & IR plan, NIST CSF 2.0, ISO 27001",
-          "bullets": [
-            "Designed a security and incident-response plan for a fictional financial services firm. Mapped eight risks to proposed controls, playbooks, and validation criteria."
+            "Built a synthetic vendor security review, the kind run before trusting a new supplier: mapped 10 controls to ISO/IEC 27001 and NIST CSF 2.0, logged three evidence-linked findings, exported a risk register and recommended an onboarding hold."
           ]
         }
       ],
-      "summary": "**More projects** · [LedgerCast](https://github.com/dedsec-terminal/LedgerCast) (ITGC & SOX control testing) · [Faultplane](https://github.com/dedsec-terminal/Faultplane) (threat intelligence) · [Agentic IaC](https://github.com/dedsec-terminal/IaC-Vulnerability-Detection-Remediation) (remediation tooling) · [PolicyForge](https://github.com/dedsec-terminal/PolicyForge) (policy controls) · [Traceplane](https://github.com/dedsec-terminal/Traceplane) (log analysis) · [Basework](https://github.com/dedsec-terminal/Basework) (OS security) · [agy-mcp-server](https://github.com/dedsec-terminal/transactional-antigravity-harness) (MCP security tooling)"
+      "summary": "**More projects** | [LedgerCast](https://github.com/dedsec-terminal/LedgerCast) (ITGC/SoD) | [Faultplane](https://github.com/dedsec-terminal/Faultplane) (CVE digest) | [TraceIR](https://github.com/dedsec-terminal/TraceIR) (DFIR) | [Traceplane](https://github.com/dedsec-terminal/Traceplane) (logs) | [PolicyForge](https://github.com/dedsec-terminal/PolicyForge) (policy) | [Apex Capital](https://github.com/dedsec-terminal/Apex-Capital-GRC) (risk & IR) | [agy-mcp-server](https://github.com/dedsec-terminal/transactional-antigravity-harness) (AI guardrails) | [complyd](https://github.com/dedsec-terminal/complyd) (supply chain) | [Basework](https://github.com/dedsec-terminal/Basework) (OS checks) | [Ghostwire](https://github.com/dedsec-terminal/Ghostwire) (CTF)"
     },
     {
       "kind": "contributions",
-      "label": "Open Source & Research",
+      "label": "Research & Open Source",
+      "entries": [
+        {
+          "title": "SAGE-Pot: Stealth-Aware, Physics-Consistent RL Honeypot for ICS",
+          "dateRange": "Co-author | in draft for IEEE submission",
+          "bullets": [
+            "Designed a realistic industrial decoy (simulated water plant) using reinforcement learning so attackers stay engaged longer and defenders can observe full attack chains safely."
+          ]
+        },
+        {
+          "title": "EIR: Evasion-Resilient, Evidence-Driven Post-Detection Throttling",
+          "sourceUrl": "https://github.com/ray2616/eir",
+          "dateRange": "Co-author | in draft for IEEE submission",
+          "bullets": [
+            "Protects legitimate company workloads from false-alarm shutdowns by slowing flagged processes safely with Linux limits until stronger weighted-CUSUM proof justifies stopping them."
+          ]
+        }
+      ],
       "bullets": [
-        "Fixed WebSocket listener handling in [Cloudflare Workers SDK](https://github.com/cloudflare/workers-sdk/pull/15659) and hardened telemetry validation in [Elastic Agent](https://github.com/elastic/elastic-agent/pull/17208) and [OpenTelemetry](https://github.com/open-telemetry/opentelemetry-kotlin/pull/1046).",
-        "Contributed cloud change classification to [AWS CDK CLI](https://github.com/aws/aws-cdk-cli/pull/1967), Kubernetes configuration and tests to [AWS Karpenter](https://github.com/aws/karpenter-provider-aws/pull/9735) and [Canonical](https://github.com/canonical/postgresql-k8s-operator/pull/1750), and security guidance to OWASP [Cornucopia](https://github.com/OWASP/cornucopia/pull/3488) and [Cheat Sheet Series](https://github.com/OWASP/CheatSheetSeries/pull/2416).",
-        "**Research draft** · Co-author of *Reinforcement Learning for Response Scheduling in a Stateful Modbus/TCP Honeypot*, under revision for a planned IEEE submission."
-      ]
+        "**Merged upstream PRs across production cloud & security ecosystems:** [Zeek/Spicy](https://github.com/zeek/spicy/pull/2495) (C++ parser), [Elastic Agent](https://github.com/elastic/elastic-agent/pull/17208) (telemetry), [OpenTelemetry](https://github.com/open-telemetry/opentelemetry-kotlin/pull/1046) (config), [Cloudflare Workers](https://github.com/cloudflare/workers-sdk/pull/15659) (WebSocket), AWS ([Karpenter](https://github.com/aws/karpenter-provider-aws/pull/9735), [CDK CLI](https://github.com/aws/aws-cdk-cli/pull/1967)), Canonical ([PostgreSQL](https://github.com/canonical/postgresql-k8s-operator/pull/1750), [Lustre](https://github.com/canonical/filesystem-charms/pull/65)), [CISOfy Lynis](https://github.com/CISOfy/lynis/pull/1781) (OS audit), [MITRE TIR](https://github.com/mitre/tir/pull/249) & OWASP ([Cornucopia](https://github.com/OWASP/cornucopia/pull/3488), [CheatSheetSeries](https://github.com/OWASP/CheatSheetSeries/pull/2416))."
+      ],
+      "summary": "**[Writeups (dedsec-terminal.in/writeups)](https://dedsec-terminal.in/writeups)** | [Botnet telemetry](https://dedsec-terminal.in/writeups/what-seventeen-hundred-bot-sessions-look-like) | [AWS IAM least privilege](https://dedsec-terminal.in/writeups/iam-least-privilege-and-rotation) | [Alert to timeline](https://dedsec-terminal.in/writeups/from-alert-to-timeline) | [Alert-rule regression tests](https://dedsec-terminal.in/writeups/alert-rule-regression-tests)"
     },
     {
       "kind": "skills",
       "label": "Skills",
       "bullets": [
-        "**Security operations** · Threat hunting, alert triage, incident response, technical escalation context, IOC/OSINT enrichment, PCAP analysis, MITRE ATT&CK, Microsoft Sentinel, SentinelOne, Splunk, Wazuh",
-        "**Governance and risk** · Practical policy, control mapping & audit support (NIST CSF 2.0, NIST SP 800-53, ISO/IEC 27001/27701, ITGC/SOX, CIS Controls, COBIT), risk registers, ServiceNow GRC / IRM familiarity, CISO Assistant, stakeholder communication",
-        "**Security engineering & AppSec** · Small reusable security tooling, detection engineering, OWASP Top 10, PASTA & STRIDE threat modeling, Burp Suite, Nmap, WAF (Cloudflare WAF, AWS WAF familiarity)",
-        "**Vulnerability management** · CVSS triage, exposure prioritization, OpenVAS. **Qualys familiarity** · VMDR/TruRisk, Virtual Scanner Appliance (authenticated scans), SSL Labs (TLS assessment)",
-        "**Cloud & DevSecOps** · IAM/RBAC least privilege, OCI, GCP, Docker, Kubernetes, Terraform, Checkov, CI/CD with GitHub Actions, Python, Bash, PowerShell"
+        "**Security ops & threat intel:** Splunk, Wazuh, Elastic/Kibana; alert triage & ATT&CK threat hunting; detection rules (Sigma, Falco) & false-positive tuning; OSINT & IOC enrichment (VirusTotal, AbuseIPDB), STIX; Wireshark/PCAP; dark-web & leak tracking.",
+        "**Cloud & DevSecOps:** AWS, OCI, GCP (least-privilege IAM, VPC/VCN segmentation); Docker & Kubernetes (RBAC, network policies); Terraform; CI/CD security gates & policy-as-code (Checkov, Trivy, Kyverno); familiarity: CloudTrail, GuardDuty, CIS Benchmarks.",
+        "**GRC & risk:** ISO/IEC 27001/27701, NIST SP 800-53 & CSF 2.0; ITGC & SoD testing, access reviews, TPRM, risk registers & audit evidence; gap analysis; CVSS-based patch prioritisation; CISO Assistant, ServiceNow, Jira; stakeholder communication.",
+        "**Programming & automation:** Python, Bash, C, C++, Go, JavaScript, TypeScript, SQL; Git, pytest; Linux & Windows internals; threat modeling (STRIDE/PASTA), OWASP Top 10, Burp Suite, Nmap; AI automation (OpenAI APIs, structured outputs, MCP, ARTEX)."
       ]
     },
     {
       "kind": "credentials",
       "label": "Certificates",
       "bullets": [
-        "Certified SME Cyber Security Officer (CSCSO) · Google Cybersecurity Professional Certificate",
-        "ISO/IEC 27701:2025 Lead Auditor · ISO/IEC 27001:2022 Information Security Associate",
-        "arcX Cyber Threat Intelligence · Cisco Ethical Hacker · Cisco Python"
+        "Certified SME Cyber Security Officer (CSCSO) | Google Cybersecurity Professional Certificate | ISO/IEC 27701:2025 Lead Auditor",
+        "ISO/IEC 27001:2022 Information Security Associate | arcX Cyber Threat Intelligence | Cisco Ethical Hacker | Cisco Python"
       ]
     },
     {
@@ -164,15 +176,14 @@
         {
           "title": "B.Tech in Computer Science & IT (Cyber Security)",
           "dateRange": "2023-2027",
-          "dateDetail": "CGPA 8.0/10",
-          "summary": "Symbiosis Skills and Professional University, Pune",
+          "summary": "Symbiosis Skills and Professional University, Kiwale, Pune | **CGPA 8.4/10**",
           "bullets": [
-            "Coursework in network security, digital forensics, application security, and security compliance and audit."
+            "**Coursework** | Network & Cloud Security, Threat Management, Digital Forensics, Compliance & Audit."
           ]
         },
         {
-          "title": "CREST CTF (Onsite) · Top 10",
-          "metadata": "PCAP analysis, digital forensics, threat analysis, and exploit investigation"
+          "title": "CREST CTF (Onsite)",
+          "summary": "Top 10 overall across PCAP analysis, digital forensics and threat analysis."
         }
       ]
     }
