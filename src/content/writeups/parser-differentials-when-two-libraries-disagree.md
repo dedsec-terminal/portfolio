@@ -74,11 +74,16 @@ function parseSingleToken(values) {
 }
 ```
 
-| Occurrences | Query | Values from `getAll` | Required scalar |
-| --- | --- | --- | --- |
-| 0 | empty query | `[]` | Reject |
-| 1 | `?role=guest` | `["guest"]` | Accept `guest` |
-| 2 | `?role=guest&role=admin` | `["guest", "admin"]` | Reject |
+<table>
+<thead>
+<tr><th>Occurrences</th><th>Query</th><th>Values from <code>getAll</code></th><th>Required scalar</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>empty query</td><td><code>[]</code></td><td>Reject</td></tr>
+<tr><td>1</td><td><code>?role=guest</code></td><td><code>["guest"]</code></td><td>Accept <code>guest</code></td></tr>
+<tr><td>2</td><td><code>?role=guest&amp;role=admin</code></td><td><code>["guest", "admin"]</code></td><td>Reject</td></tr>
+</tbody>
+</table>
 
 A first-value accessor returns `guest` for that last row, while a last-value binding gives `admin`. Once a binding collapses the values, the validator cannot recover the fact that the key appeared twice. Read all occurrences before making a cardinality decision. Exactly one still allows a blank value, so the allowlist has a separate job. Comma splitting would introduce another grammar and should be an explicit policy choice.
 

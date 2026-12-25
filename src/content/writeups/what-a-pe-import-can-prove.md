@@ -106,10 +106,15 @@ Every run matched the branch conditions in `cfgcheck.c`. On `--verify`, the bina
 
 Notice what this offline test established and what it did not establish. Comparing `settings.txt` and `copy.txt` on disk proves an artifact state after execution, yet matching file hashes alone never proves that zero intervening writes occurred between checks. Even inside runtime telemetry, opening a handle with `GENERIC_WRITE` grants write access rather than proving bytes were written, and because no [Process Monitor](https://learn.microsoft.com/en-us/sysinternals/downloads/procmon) capture ran during this lab, syscall-level event timelines remain unobserved here.
 
-| Evidence layer | What it establishes | What it leaves open |
-| --- | --- | --- |
-| Static import table | Link-time DLL and API dependencies | Whether a branch ran or dynamic loading hid extra APIs |
-| Exit code and disk files | Final output artifact and hash match | Intervening syscalls or writes reverted before hashing |
-| Host telemetry capture | Handle access masks, paths, and write calls | Uncaptured windows or external processes outside filter |
+<table>
+<thead>
+<tr><th>Evidence layer</th><th>What it establishes</th><th>What it leaves open</th></tr>
+</thead>
+<tbody>
+<tr><td>Static import table</td><td>Link-time DLL and API dependencies</td><td>Whether a branch ran or dynamic loading hid extra APIs</td></tr>
+<tr><td>Exit code and disk files</td><td>Final output artifact and hash match</td><td>Intervening syscalls or writes reverted before hashing</td></tr>
+<tr><td>Host telemetry capture</td><td>Handle access masks, paths, and write calls</td><td>Uncaptured windows or external processes outside filter</td></tr>
+</tbody>
+</table>
 
 Treat a PE import table as a triage index rather than a verdict. When an investigation needs to confirm whether a binary merely links `WriteFile` or actually wrote to a target path, use static imports to guide which flags and strings you inspect, then require recorded host telemetry or controlled execution artifacts before writing the final finding.
