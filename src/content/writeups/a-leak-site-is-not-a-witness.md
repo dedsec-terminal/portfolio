@@ -26,13 +26,6 @@ CloudSEK publishes [its report](https://www.cloudsek.com/blog/whitearmor-ransomw
 
 If your whole business is being feared, this is a bad day at work.
 
-There's a much older version of this scene. In the Mahabharata, Krishna walks into the Kaurava court as an envoy and tells a room full of armed men what they don't want to hear. Duryodhana's response is to try to have him tied up.
-
-![Print of Raja Ravi Varma's Kaurava court scene: a prince stands with his sword drawn, an old man holds his head in his hand, and Krishna, seated on the right, holds back his companion's sword arm](/content/writeups/a-leak-site-is-not-a-witness/envoy-ravi-varma.webp)
-*Raja Ravi Varma's Krishna as Envoy, from a colour print dated 1905. Public domain, via Wikimedia Commons.*
-
-Ravi Varma gives you a sword out on each side and an old man in the middle with his head in his hand. The messenger hasn't even got up. He's reaching across to hold back his own friend's sword arm.
-
 ## Friday, 18 December
 
 The gang writes back.
@@ -55,6 +48,11 @@ They exaggerate, then, and sometimes they're exaggerating about something real. 
 ## Tuesday, 22 December
 
 [The listing](https://www.ransomware.live/id/Q3JhY2tzIGluIHRoZSBDbG91ZC4uLi5AV2hpdGVhcm1vcg) goes up. 18GB, it says. 143 internal services with their environment variables and credentials. AWS configuration. 4,860 training academy records with 1,797 email addresses. A MongoDB Atlas admin connection, HubSpot and Salesforce data, internal documents taken "via a Gotenberg auth bypass".
+
+![Vasily Perov's painting of three hunters resting in a field: one tells a story with wide eyes and raised hands, a young one listens closely, and the third grins and scratches his head, with a dead hare and birds on the grass in front of them](/content/writeups/a-leak-site-is-not-a-witness/hunters-perov.webp)
+*Vasily Perov, The Hunters at Rest (1871). Public domain, via Wikimedia Commons.*
+
+Every leak post has a bit of this in it. One listener believes the whole story and the other is scratching his head. There's a real hare on the grass in front of them, so the man isn't always making it up. It just doesn't prove the one he's describing now.
 
 A list that specific feels like evidence, so I took the most technical line and tried to break it.
 
@@ -81,7 +79,7 @@ I don't think that's sinister. People edit live reports in the middle of live in
 
 I looked the addresses up in RIPE's routing data. All 17 belong to US broadband and satellite providers, which fits the residential proxy explanation. One is labelled Comcast and is really Starlink. I'm not reprinting them, because they most likely belong to households whose connection got borrowed.
 
-So was this my proof? It's a list of who was knocking. The page doesn't say whose door, and it doesn't say whether anyone got in. An attack campaign is an attempt. Duryodhana's attempt failed, but that's the epic, and I can't borrow its ending. Nothing in the quotes I could find says how this one went.
+So was this my proof? It's a list of who was knocking. The page doesn't say whose door, and it doesn't say whether anyone got in. An attack campaign is an attempt, and nothing in the quotes I could find says how this one went.
 
 ## Friday, 25 December
 
