@@ -1,8 +1,8 @@
 ---
-title: "Alert Rule Regression Tests"
+title: "The Alert That Was Right About Antarctica"
 slug: "alert-rule-regression-tests"
 date: "2026-11-22"
-description: "A fictional detection-engineering example tests an impossible-travel alert with synthetic positive, negative, and missing-field cases."
+description: "An impossible-travel rule walks through its own regression tests, including the one it passed for completely the wrong reason."
 category: "forensics"
 tags:
   - detection-engineering
@@ -12,35 +12,17 @@ tags:
 published: true
 ---
 
-Synthetic regression tests make a detection rule's expected behavior explicit before a change reaches production. The scenario below is fictional: the accounts, locations, and events are examples, not a real investigation or personal experience.
+I'm an impossible-travel rule. You don't know me, but if your account ever signs in from two faraway places in the same half hour, I'm the one who wakes somebody up.
 
-The rule under test is an impossible-travel alert. It compares pairs of successful sign-ins for one account. If two sign-ins occur within thirty minutes and their locations are more than five hundred kilometers apart, it creates an alert. A recent change replaced the event parser, so the team needs to confirm that the alert still fires for the intended case, stays quiet for ordinary movement, and handles incomplete records without crashing.
+This is a post about regression tests for alert rules, told by the rule. My team and `demo-user-17` are made up. The tests are all on this page, so paste them into Python and see if I'm lying.
 
-The first sign that the parser changed anything might be a quieter alert queue. That looks like good news until someone asks how many sign-ins actually made it to the distance calculation. A clean rule test can sit beside a broken feed for weeks because its fixtures enter the pipeline at exactly the point where the parser has already done its work.
+My job fits in a sentence. Somebody hands me two successful sign-ins for one account, and if they're no more than thirty minutes apart and more than five hundred kilometres apart, I shout. I've never seen a map. I get four numbers and two timestamps, and I believe all of them.
 
-## Three cases
+That last part is how I got into trouble.
 
-![Johannes Blaeu, Nova et Accuratissima Totius Terrarum Orbis Tabula, 1664 twin-hemisphere world map](/content/writeups/alert-rule-regression-tests/plate-blaeu.webp)
-*Joan Blaeu, Nova et Accuratissima Totius Terrarum Orbis Tabula (1664). Public domain, via Wikimedia Commons.*
+## All of me
 
-The test set contains one positive case, one negative case, and one missing-field case.
-
-```mermaid
-%% Parser-to-rule regression matrix
-flowchart LR
-  A["Raw Vendor JSON<br/>parser normalization"]:::info --> B["Rule Contract<br/>within 30m AND distance > 500km"]:::warn
-  B --> C["Assertions<br/>alert / no-alert / incomplete"]:::neutral
-```
-
-- **Positive:** `demo-user-17` signs in from `Hudson, NY` at 09:12 UTC and from `London, UK` at 09:24 UTC. The twelve-minute gap and long distance should produce one alert.
-- **Negative:** the same account signs in from `Hudson, NY` at 10:03 UTC and again at 10:07 UTC. Same location and a short gap should produce no alert.
-- **Missing field:** a second sign-in record arrives with a valid account and timestamp but no latitude or longitude. The rule should record the event as incomplete, skip the distance calculation, and create no alert.
-
-The missing-field case matters as much as the other two. A parser that assumes every event has coordinates can throw, skip the whole batch, or treat a missing value as zero. Each outcome is worse than a clearly labeled incomplete record.
-
-## A small harness
-
-The tests below express the rule as a pure function so that the input and expected output are visible in one place.
+This is my whole body, plus the three tests I was born with. It needs Python 3.11 or later.
 
 ```python
 from dataclasses import dataclass
@@ -104,11 +86,21 @@ def test_missing_field_case():
     assert evaluate((first, second)) == "incomplete"
 ```
 
-The harness expects Python 3.11 or later and receives pairs of successful sign-ins. The caller owns ordering. An event delivered late can arrive behind an event with a later source timestamp. If that pair reaches the function in arrival order, the rule returns `"incomplete"`. A caller with a reordering buffer can test that behavior separately by releasing a pair in timestamp order once both events are available.
+The first test is Hudson, New York, and then London twelve minutes later, so I shout. The second is Hudson twice, four minutes apart, and I keep quiet. In the third one the second sign-in arrives with no coordinates, and I say `incomplete`, which is my word for "don't ask me".
 
-## The fixture that starts one step earlier
+I'm proud of that third answer. A sloppier rule would crash and take the whole batch down with it, or read the blank as zero and decide the user was bobbing about in the Gulf of Guinea, where zero meets zero.
 
-A parser refactor can swap the two coordinates without changing their types. Hudson's longitude even fits inside the valid latitude range. The same is true of both London values. Run the adapter against JSON strings in which the keys appear in different orders, then assert the field assignments before checking the verdict. This is a small stand-in for a vendor contract. In a service, call the actual adapter at this boundary.
+## The week my queue went quiet
+
+One day the team replaced the parser. That's the thing upstream of me that reads the vendor's JSON and turns it into my four numbers. They reran my three tests, I passed all three, and it went live.
+
+Then my queue went quiet, and everybody was pleased with me.
+
+I'd have told them not to be, if anyone had asked. My three tests put the numbers straight into my hands, so they start at exactly the point where the parser has already finished. They'd pass if the parser were on fire. And from where I sit, a day when nobody travels impossibly looks the same as a day when the sign-ins stop reaching me. When a record gets thrown away upstream I don't get a blank. I get nothing, and nothing is also what a good day feels like.
+
+## A better test, which I also pass
+
+Somebody sensible decided to start one step earlier, with the raw JSON. The vendor doesn't promise to send the keys in any order, so the two events have them in different orders on purpose.
 
 ```python
 import json
@@ -151,8 +143,50 @@ def test_adapter():
     )
     assert partial.longitude is None
     assert evaluate((first, partial)) == "incomplete"
+```
 
+Raw text goes in, and out I come at the other end, shouting. Hudson to London, alert. It looks like the parser is fine.
 
+Now look at the part in the middle called `swapped`. It takes the same two events, puts the latitude where the longitude should be, and hands them to me. It's an easy slip in a parser, because both are plain decimals, and Hudson's longitude of -73.79 is also a perfectly legal latitude.
+
+I said alert.
+
+![World map with two pairs of points: Hudson to London in blue, 5,450 km apart, and the same two sign-ins with swapped coordinates in orange, landing in Antarctica and the Indian Ocean, 8,215 km apart](/content/writeups/alert-rule-regression-tests/figure-swapped-coordinates.webp)
+*What I was told, and what I was told after the swap. Coastlines from Natural Earth.*
+
+As far as I knew, `demo-user-17` had signed in from the Antarctic ice and then, twelve minutes later, from the Indian Ocean. I measured 8,215 km, checked that it was more than 500, and gave the right answer about a journey nobody has ever made.
+
+The parser on this page gets it right, and the test did the swapping on purpose. But a parser that made that slip for real would sail through any test that starts from the raw JSON and only asks whether I shouted.
+
+## Then somebody tried Delhi
+
+Being right by accident doesn't sound so bad. An alert is an alert. But Hudson and London are so far apart that nearly any nonsense keeps them over the line. Try me on some other pairs, all twelve minutes apart, with the same swap:
+
+<table>
+<thead>
+<tr><th>Sign-ins</th><th>Real distance</th><th>What I should say</th><th>Distance after the swap</th><th>What I say</th></tr>
+</thead>
+<tbody>
+<tr><td>Hudson, then London</td><td>5,450 km</td><td>alert</td><td>8,215 km</td><td>alert</td></tr>
+<tr><td>Delhi, then Bengaluru</td><td>1,740 km</td><td>alert</td><td>381 km</td><td><strong>no-alert</strong></td></tr>
+<tr><td>Oslo, then Stockholm</td><td>416 km</td><td>no-alert</td><td>816 km</td><td><strong>alert</strong></td></tr>
+<tr><td>San Francisco, then London</td><td>8,617 km</td><td>alert</td><td>no such place</td><td><strong>incomplete</strong></td></tr>
+</tbody>
+</table>
+
+(City centres, latitude first: Delhi 28.61, 77.21. Bengaluru 12.97, 77.59. Oslo 59.91, 10.75. Stockholm 59.33, 18.07. San Francisco 37.77, -122.42.)
+
+Somebody has the password of a user in Delhi and signs in from Bengaluru, and I sit there and say nothing, because to me both of them are out in the Arctic near Svalbard, a short hop apart. That's another way to get a quiet week, and this time nothing was thrown away. Both sign-ins reached me, and I looked straight at them. Two honest colleagues in Oslo and Stockholm sharing an account get woken up for it. And everyone in San Francisco falls off the planet, since there's no such thing as a latitude of -122.
+
+One bug, and it makes me miss things, cry wolf and shrug, depending on where you live. The only long trip in my test suite was one where it doesn't show.
+
+What catches it is two dull lines back in `test_adapter`. One says the first sign-in has to come out as `(42.25, -73.79)`, in that order, and the other says the same for London. They get checked before I'm even asked. Test what I'm told, and then test what I say about it. If you only have room for one more pair, make it Delhi and Bengaluru, and send it in as raw JSON. Put the numbers straight into my hands and I'll say alert whatever the parser is doing.
+
+## Where exactly I stop caring
+
+The last thing they checked was my edges, which nobody had ever asked me about.
+
+```python
 def test_boundaries():
     first = SignIn("demo-user-17", "2026-11-22T09:12:00Z", 42.25, -73.79)
     at_limit = SignIn("demo-user-17", "2026-11-22T09:42:00Z", 51.51, -0.13)
@@ -167,20 +201,14 @@ def test_boundaries():
         assert evaluate((first, at_limit)) == "alert"
 ```
 
-Those last assertions in the adapter test tell two different stories. Both the real pair and the swapped pair produce an alert because both distances still exceed the cutoff. A positive test over raw JSON that asserts only the alert would miss the regression too. Asserting both coordinates makes the contract observable before the rule collapses the evidence into three possible verdicts.
+Exactly thirty minutes still counts. One second more and I've lost interest. Hand me the pair in the wrong order and I say `incomplete`, because putting them in order is the caller's job, and events do turn up late.
 
-The time boundary gets a matched pair of controls. The second sign-in moves by one second, with account and location unchanged. Exactly thirty minutes qualifies under `<= 30 * 60`. One second later the pair is outside the rule's window. Reversing the exact-boundary pair exercises a different decision, since a negative interval is incomplete and cannot be treated as eligible under the upper bound alone.
+The distance check cheats, and I like how. Finding two towns precisely 500 km apart would be a test of rounding errors and of how big you think the Earth is. So the test swaps out one bit of trigonometry and tells me the answer is 500.0, and I stay quiet. Then it tells me 500.01, and I shout.
 
-The distance test replaces the angle calculation with a controlled value so the existing evaluator receives a computed distance of exactly `500.0` km. It then moves just above the cutoff and requires an alert. A guessed coordinate pair near the cutoff would couple the threshold test to floating-point rounding and the chosen Earth radius. Here the geographic fixtures still exercise the actual distance calculation, and the controlled values exercise the comparison.
+## Count the ones I never met
 
-## Count what never reached the rule
+I can be tested to death and still be useless if nobody checks what reaches me, and most of that counting has to happen upstream, before anyone calls me. How many records did the parser accept, and how many did it reject? How many had no coordinates, and from which source? How many pairs came to me and got `incomplete`? Give each of those a clear "out of how many", because two raw records make at most one pair here, and a busy system may use one event in several. Keep the event IDs in the logs and out of the metric labels. Then feed the parser one broken line on purpose and check that the rejected count goes up. The little parser above just throws an error, and I'd never hear about it.
 
-A missing longitude can survive adaptation as `None` and produce an incomplete pair. A parser exception can remove the whole event before the correlator ever sees it. Both failures can leave the alert count unchanged. Only the first produces an incomplete verdict, so a dashboard that counts verdicts alone can show a healthy rule while input coverage falls.
+I'm still a simple rule. A VPN exit that moves will fool me, and so will a location database that's wrong. If I do go off, [From Alert to Timeline](/writeups/from-alert-to-timeline) is about what to do next, and [NIST SP 800-61](https://csrc.nist.gov/pubs/sp/800/61/r3/final) covers the bigger picture. Run my tests again whenever somebody touches the parser, the schema or my thresholds.
 
-Track accepted and rejected records at the adapter, missing-coordinate events by source, and incomplete pairs at evaluation. Give each counter a defined denominator. Two raw records produce at most one pair in this fixture, while a live correlator might reuse one event across several comparisons. Check that the partial fixture increments the missing-coordinate counter and reaches evaluation, alongside a malformed JSON fixture that increments the parser rejection counter. Use source and a bounded reason label for metrics, with event identifiers kept in controlled logs when investigation requires them.
-
-## What these tests establish
-
-The tests establish that the rule's decision logic behaves as documented for three representative inputs. They do not establish that production events are complete, that location data is accurate, or that the alert is useful to analysts. A rule that passes all three cases can still miss a sign-in because the source did not send it, or create noise because a VPN exit node moved.
-
-Record the test version, sample data, and expected results with the rule change. Re-run the suite after any parser, schema, or threshold change. For broader detection and incident-handling context, see [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) and [From Alert to Timeline](/writeups/from-alert-to-timeline) for an example of working back from an alert to primary records.
+My queue is quiet again this morning. It might be a good day. I'd be the last to know.

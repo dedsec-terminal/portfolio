@@ -1,8 +1,8 @@
 ---
-title: "What a PE Import Can Prove"
+title: "Cross-Examining a PE Import Table"
 slug: "what-a-pe-import-can-prove"
 date: "2026-12-18"
-description: "Why a Windows PE import table only establishes link-time dependencies, demonstrated with a benign compiled C utility and verified offline file checks."
+description: "A Windows program imports WriteFile and VirtualProtect. Is it guilty? A courtroom transcript with a real binary, 46 imports and one very honest witness."
 category: "forensics"
 tags:
   - pe-format
@@ -12,29 +12,46 @@ tags:
 published: true
 ---
 
-Opening a Windows executable and reading its import table takes less than a second. Seeing `WriteFile` next to `CreateFileW` feels like catching a suspect holding a match. That gut reaction breaks down during real binary triage because a compiled import entry records what the linker wired into the program, not what the process actually ran on disk.
+**CLERK:** The matter of `cfgcheck.exe`, a Windows program of 137,394 bytes, accused of writing a file. Let the record show that the program is real and has been run, which is more than can be said for the court. The prosecution calls the import table.
 
-In plain terms, an import list is an inventory of tools packed in a toolbox before a trip. Finding a wrench in the bag shows the mechanic brought one along, yet it tells nobody whether a single bolt moved during Tuesday's shift. To separate compiled capability from real host change, defenders have to separate static imports, declared dependencies, and observed output artifacts.
+## For the prosecution
 
-## What an import table actually shows
+**PROSECUTOR:** Please tell the court what you are.
 
-According to the [Microsoft PE Format specification](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format), an import table is located through the Import Table entry in the Optional Header's data directories rather than sitting inside the file headers themselves. That directory entry points to an array of `IMAGE_IMPORT_DESCRIPTOR` structures inside one of the binary's sections. Each imported DLL gets a descriptor referencing two parallel arrays of `IMAGE_THUNK_DATA` entries, where `OriginalFirstThunk` preserves the Import Lookup Table of function names or ordinals and `FirstThunk` points to the Import Address Table that the Windows loader patches with resolved addresses at startup.
+**WITNESS:** I'm a list. Windows programs come in a file format called PE, and I'm one of the tables inside. When a program is built, a tool called the linker writes down which shared libraries it needs, the ones Windows calls DLLs, and which functions it wants from each. [Windows reads me when the program starts](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format) and fills in the addresses.
 
-That mechanism explains why static imports over-report and under-report behavior at the same time. Static imports include every API referenced across every compiled branch, even code behind an uncalled command-line flag. Conversely, a binary can avoid the main import directory by resolving functions at runtime through [`LoadLibraryW`](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibraryw) and [`GetProcAddress`](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getprocaddress), or by using [linker delay-loaded DLLs](https://learn.microsoft.com/en-us/cpp/build/reference/linker-support-for-delay-loaded-dlls) that only load on first call.
+**PROSECUTOR:** Is there a function called `WriteFile` on this list?
 
-```mermaid
-%% Separating link-time declarations from observed execution
-flowchart LR
-  A["PE Data Directory<br/>points to import descriptors"]:::info --> B["Static Imports<br/>all linked branches in binary"]:::warn
-  B --> C["Mode Gate<br/>--verify skips write branch"]:::neutral
-  C --> D["Observed Artifact<br/>copy.txt absent or created"]:::info
-```
+**WITNESS:** There is.
 
-## One concrete example in 25 lines of C
+**PROSECUTOR:** And `CreateFileW`, which opens files and creates them?
 
-Consider a small configuration utility with two flags. Passing `--verify` opens `settings.txt` read-only and exits zero if the contents match `mode=lab`. Passing `--export` runs that same read check and then writes an exact backup to `copy.txt` using `CREATE_NEW` so an existing backup is never overwritten.
+**WITNESS:** Yes.
 
-Both flags live inside one `main` function, so one binary carries imports for both paths. Below is the complete benign `cfgcheck.c` source used in this walkthrough.
+**PROSECUTOR:** And would you read out the entry just above `VirtualQuery`?
+
+**WITNESS:** `VirtualProtect`.
+
+**PROSECUTOR:** Which changes what a program is allowed to do with its own memory. Malware is very fond of it, I understand.
+
+**WITNESS:** I wouldn't know. I'm a list.
+
+**PROSECUTOR:** No further questions.
+
+![Honoré Daumier's drawing of a lawyer in black robes leaning over the bar with a pleading face, one arm flung out towards the calm woman he is defending](/content/writeups/what-a-pe-import-can-prove/counsel-for-the-defense-daumier.webp)
+*The defence rises. Honoré Daumier, Counsel for the Defense (about 1862-1865). CC0, National Gallery of Art, via Wikimedia Commons.*
+
+## For the defence
+
+**DEFENCE:** You've told us `WriteFile` is on your list. Did my client write a file?
+
+**WITNESS:** I don't know.
+
+**DEFENCE:** You don't know?
+
+**WITNESS:** I'm finished before the program runs for the first time. I've never seen it do anything.
+
+**DEFENCE:** Then perhaps we should look at what it was built from. I ask that the source be read into the record. All of it, since it's short.
 
 ```c
 #include <windows.h>
@@ -64,57 +81,92 @@ int main(int argc, char **argv) {
 }
 ```
 
-## Verified offline walkthrough
+**DEFENCE:** It takes one of two flags. With `--verify` it opens a settings file, checks that it says `mode=lab`, and leaves. With `--export` it does the same and then saves a copy. Which flag was used on the day in question?
 
-You can reproduce every claim in this article offline in a clean temporary PowerShell folder with MinGW GCC. In my verification run on Windows with MinGW GCC 16.1.0, compiling `cfgcheck.c` with strict warnings produced `cfgcheck.exe` with zero warnings, and dumping its PE import directory confirmed all four file APIs under `KERNEL32.dll`.
+**WITNESS:** I couldn't say.
+
+**DEFENCE:** Would you look any different, one way or the other?
+
+**WITNESS:** No. It's one program, so there's one of me. Everything either flag might need is on the list.
+
+## The court tries it
+
+**JUDGE:** Can we simply run the thing?
+
+**DEFENCE:** We hoped you'd ask. MinGW GCC 16.1.0, the UCRT64 build from MSYS2, with warnings treated as errors, and a settings file of exactly eight bytes. Another compiler would bring a different crowd with it, so the count may change.
 
 ```powershell
-$lab = Join-Path $env:TEMP ("pe-import-lab-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
-New-Item -ItemType Directory -Path $lab | Out-Null
-Push-Location $lab
-
-# Save cfgcheck.c into $lab first, then compile with warnings as errors
+# in an empty folder, with cfgcheck.c saved in it
 gcc.exe -O2 -Wall -Wextra -Werror cfgcheck.c -o cfgcheck.exe
-objdump.exe -p cfgcheck.exe | Select-String -Pattern "DLL Name: KERNEL32|CreateFileW|ReadFile|WriteFile|CloseHandle"
-```
+[System.IO.File]::WriteAllText("$PWD\settings.txt", "mode=lab", [System.Text.Encoding]::ASCII)
 
-Running `objdump.exe -p` on `cfgcheck.exe` lists `KERNEL32.dll` alongside `CloseHandle`, `CreateFileW`, `ReadFile`, and `WriteFile`. From static inspection alone, nothing distinguishes a read-only `--verify` run from a file-writing `--export` run on that exact executable.
-
-Next, create an 8-byte ASCII `settings.txt` file containing `mode=lab` with no trailing newline, then execute both modes against the same compiled `cfgcheck.exe`.
-
-```powershell
-[System.IO.File]::WriteAllText((Join-Path $lab "settings.txt"), "mode=lab", [System.Text.Encoding]::ASCII)
-(Get-Item settings.txt).Length
-
-.\cfgcheck.exe --verify
-Write-Output "verify_exit=$LASTEXITCODE copy_exists=$(Test-Path copy.txt)"
-
-.\cfgcheck.exe --export
-Write-Output "export1_exit=$LASTEXITCODE copy_len=$((Get-Item copy.txt).Length)"
-
-.\cfgcheck.exe --export
-Write-Output "export2_exit=$LASTEXITCODE"
-
+.\cfgcheck.exe --verify; "exit $LASTEXITCODE, copy exists: $(Test-Path copy.txt)"
+.\cfgcheck.exe --export; "exit $LASTEXITCODE, copy exists: $(Test-Path copy.txt)"
+.\cfgcheck.exe --export; "exit $LASTEXITCODE"
 Get-FileHash settings.txt, copy.txt -Algorithm SHA256
-Pop-Location
-Remove-Item -Recurse -Force $lab
+
+objdump.exe -p cfgcheck.exe                    # the witness, in full
+gcc.exe -O2 -c cfgcheck.c; nm.exe -u cfgcheck.o  # what the source alone asks for
 ```
 
-Every run matched the branch conditions in `cfgcheck.c`. On `--verify`, the binary exited `0` with `copy.txt` absent (`False`), proving the `WriteFile` import never produced a file artifact on that execution path. On the first `--export`, the exact same executable exited `0` and created an 8-byte `copy.txt` whose SHA-256 hash (`BD7B3361533AE82C7DB5170D0CFA65574CA3DE16922C4A1927D5A43F7CD4DFC1`) matched `settings.txt`. On the repeated `--export`, the binary exited `4` because [`CreateFileW`](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) with `CREATE_NEW` refuses to overwrite an existing file, failing before `WriteFile` could run.
+**CLERK:** First run, `--verify`. Exit code 0, and there's no `copy.txt`. Second run, `--export`. Exit code 0, and `copy.txt` is there, eight bytes, with the same SHA-256 as the settings file, `BD7B3361…DFC1`. Third run, `--export` again. Exit code 4.
 
-## Separating what each evidence tier proves
+**JUDGE:** Four?
 
-Notice what this offline test established and what it did not establish. Comparing `settings.txt` and `copy.txt` on disk proves an artifact state after execution, yet matching file hashes alone never proves that zero intervening writes occurred between checks. Even inside runtime telemetry, opening a handle with `GENERIC_WRITE` grants write access rather than proving bytes were written, and because no [Process Monitor](https://learn.microsoft.com/en-us/sysinternals/downloads/procmon) capture ran during this lab, syscall-level event timelines remain unobserved here.
+**DEFENCE:** It asked Windows for a brand new file with [`CREATE_NEW`](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew), and there already was one, so it gave up before it reached `WriteFile`. Three runs of the same program, with the same witness attached, and it wrote a file in one of them.
 
-<table>
-<thead>
-<tr><th>Evidence layer</th><th>What it establishes</th><th>What it leaves open</th></tr>
-</thead>
-<tbody>
-<tr><td>Static import table</td><td>Link-time DLL and API dependencies</td><td>Whether a branch ran or dynamic loading hid extra APIs</td></tr>
-<tr><td>Exit code and disk files</td><td>Final output artifact and hash match</td><td>Intervening syscalls or writes reverted before hashing</td></tr>
-<tr><td>Host telemetry capture</td><td>Handle access masks, paths, and write calls</td><td>Uncaptured windows or external processes outside filter</td></tr>
-</tbody>
-</table>
+## The defence counts
 
-Treat a PE import table as a triage index rather than a verdict. When an investigation needs to confirm whether a binary merely links `WriteFile` or actually wrote to a target path, use static imports to guide which flags and strings you inspect, then require recorded host telemetry or controlled execution artifacts before writing the final finding.
+**DEFENCE:** Back to the witness. How many functions are you holding, in total?
+
+**WITNESS:** Forty-six.
+
+**DEFENCE:** I have here the compiler's output for my client's source alone, before the linker touched it. It asks for five functions by name that a Windows programmer would recognise. `CreateFileW`, `ReadFile`, `WriteFile`, `CloseHandle` and `strcmp`. Where did the other forty-one come from?
+
+**WITNESS:** They came with the building. Every program from that compiler gets some startup code, and the startup code has needs of its own.
+
+**DEFENCE:** `VirtualProtect`?
+
+**WITNESS:** One of those.
+
+**DEFENCE:** The disassembly has it called from two routines, `mark_section_writable` and `_pei386_runtime_relocator`. Does either name appear anywhere in my client's source?
+
+**WITNESS:** I don't believe they do.
+
+*(The prosecutor is seen looking for a piece of paper.)*
+
+**DEFENCE:** One last thing. My client's source also calls `memcmp`, to compare those eight bytes. Would you read me that entry?
+
+**WITNESS:** I haven't got one.
+
+**DEFENCE:** It's right there in the source.
+
+**WITNESS:** Then the compiler must have dealt with it on the spot. Nobody told me.
+
+**DEFENCE:** So you're holding forty-one names my client never wrote, and you're missing one that they did.
+
+**WITNESS:** I've been honest with you the whole way through.
+
+**DEFENCE:** You have. That's what worries me.
+
+## One more from the prosecution
+
+**PROSECUTOR:** Let's turn it round, then. If a program *doesn't* have `WriteFile` on its list, are we safe?
+
+**WITNESS:** No. A program can load a DLL while it's running with [`LoadLibraryW`](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibraryw) and ask for any function by name with [`GetProcAddress`](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getprocaddress). There are also [delay-loaded DLLs](https://learn.microsoft.com/en-us/cpp/build/reference/linker-support-for-delay-loaded-dlls), which are written down somewhere else. I'd usually have `LoadLibraryW` and `GetProcAddress` themselves on my list, and that's worth noticing. I wouldn't have the names they were sent to fetch.
+
+**PROSECUTOR:** I see.
+
+**WITNESS:** People do ask me a lot of questions I can't answer.
+
+## The judge sums up
+
+**JUDGE:** Members of the jury, you've heard from a witness who told the truth and wasn't there.
+
+It can tell you what this program was built to be able to reach for. That's useful. It tells an investigator which flags to look at and which strings to search for, and I'd want to see it early in any case. It can't tell you what the program did, and some of what's on the list was put there by the compiler.
+
+You watched it write a file this morning, in one run out of three, and you've heard that the copy matched. That tells you about this morning. Even then we only saw how things stood afterwards, and not what happened in between, or in what order. For that you'd need something that was recording while the program ran, such as [Process Monitor](https://learn.microsoft.com/en-us/sysinternals/downloads/procmon), and nobody in this case had it switched on. And if such a recording only shows the file being opened with permission to write, bear in mind that permission isn't writing either.
+
+You may now retire and consider your verdict.
+
+**FOREMAN:** Your Honour, we don't need to. Could somebody just show us the folder?
