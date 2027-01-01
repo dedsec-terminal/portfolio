@@ -153,6 +153,14 @@ export default function RootLayout({
         {children}
         <Analytics />
         <SpeedInsights />
+        {process.env.NODE_ENV === 'production' && (
+          <script
+            async
+            type="module"
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon='{"token": "ff3ec28fd1004ee1bd9c3ba0faf08f92"}'
+          />
+        )}
       </body>
     </html>
   );
