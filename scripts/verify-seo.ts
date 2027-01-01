@@ -15,8 +15,12 @@ const entries = sitemap();
 const urls = new Set(entries.map(({ url }) => url));
 if (urls.size !== entries.length) failures.push('Sitemap contains duplicate URLs');
 const robots = fs.readFileSync(path.join(appDir, 'robots.txt.body'), 'utf8');
-if (!robots.split(/\r?\n/).includes(`Sitemap: ${siteConfig.url}/sitemap.xml`)) {
+const robotsLines = robots.split(/\r?\n/);
+if (!robotsLines.includes(`Sitemap: ${siteConfig.url}/sitemap.xml`)) {
   failures.push('robots.txt does not advertise the canonical sitemap');
+}
+if (!robotsLines.some((line) => line.startsWith('Content-Signal:'))) {
+  failures.push('robots.txt does not declare Content-Signal directives');
 }
 const sitemapXml = fs.readFileSync(path.join(appDir, 'sitemap.xml.body'), 'utf8');
 const builtUrls = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
@@ -29,6 +33,17 @@ const sizes: Array<{ route: string; gzipBytes: number }> = [];
 
 for (const entry of entries) {
   const route = new URL(entry.url).pathname;
+  if (route.endsWith('.md')) {
+    const bodyFile = path.join(appDir, `${route.slice(1)}.body`);
+    if (!fs.existsSync(bodyFile)) {
+      failures.push(`${route}: built Markdown file missing`);
+      continue;
+    }
+    const markdown = fs.readFileSync(bodyFile, 'utf8').trim();
+    if (!markdown.startsWith('# ')) failures.push(`${route}: invalid Markdown output`);
+    checked++;
+    continue;
+  }
   const file = path.join(appDir, route === '/' ? 'index.html' : `${route.slice(1)}.html`);
   if (!fs.existsSync(file)) { failures.push(`${route}: built HTML missing`); continue; }
   const html = fs.readFileSync(file, 'utf8');

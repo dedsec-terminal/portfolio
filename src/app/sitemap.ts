@@ -81,6 +81,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${base}/resume.md`,
+      lastModified: toDate(siteLatest),
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
       url: `${base}/about`,
       lastModified: toDate(siteLatest),
       changeFrequency: 'monthly',

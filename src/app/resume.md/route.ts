@@ -3,6 +3,8 @@ import resumeData from "@/content/resume.json";
 import { resumeSchema } from "@/lib/schemas";
 import { resumeToMarkdown } from "@/lib/resume-markdown";
 
+export const dynamic = "force-static";
+
 export async function GET() {
   const parsed = resumeSchema.safeParse(resumeData);
   

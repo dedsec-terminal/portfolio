@@ -1,12 +1,19 @@
 import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/lib/site';
 
+const contentSignal = 'ai-train=yes, search=yes, ai-input=yes';
+
 export default function robots(): MetadataRoute.Robots {
   return {
     // A blanket allow includes search engines and AI search crawlers; the
     // named rules make that intent clear to crawler operators and reviewers.
+    // Named groups do not inherit from *, so repeat Content-Signal on both.
     rules: [
-      { userAgent: '*', allow: '/' },
+      {
+        userAgent: '*',
+        allow: '/',
+        other: { 'Content-Signal': contentSignal },
+      },
       {
         userAgent: [
           'Googlebot',
@@ -22,6 +29,7 @@ export default function robots(): MetadataRoute.Robots {
           'CCBot',
         ],
         allow: '/',
+        other: { 'Content-Signal': contentSignal },
       },
     ],
     sitemap: `${siteConfig.url}/sitemap.xml`,
